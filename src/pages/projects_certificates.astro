@@ -3,11 +3,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getData } from '../utils/db.js';
 import Card from '../components/Card.astro';
 import { formatDate as formatDateShared, isFutureDate } from '../utils/format';
+import { balanceRows, estimateCardHeight } from '../utils/balance';
 
-const { projects, certifications } = getData({
-	projects: 'SELECT * FROM projects WHERE fk_user = ?',
-	certifications: 'SELECT * FROM certifications WHERE fk_user = ?',
+// Baseline order is recency: projects have no date column, so their table
+// order is the curated one; certifications sort newest first, undated last.
+const data = getData({
+	projects: 'SELECT * FROM projects WHERE fk_user = ? ORDER BY id',
+	certifications:
+		'SELECT * FROM certifications WHERE fk_user = ? ORDER BY achievement_date IS NULL, achievement_date DESC, id',
 });
+
+// Nudge cards (at most two places) so the two cards in each grid row are of
+// similar length and neither ends up mostly blank. See utils/balance.ts.
+const projects = balanceRows(data.projects, (p) =>
+	estimateCardHeight({ title: p.title, body: p.description }),
+);
+const certifications = balanceRows(data.certifications, (c) =>
+	estimateCardHeight({ title: c.title, body: c.description, subtitle: c.issuer }),
+);
 
 const formatDate = (dateString: string | null | undefined) => formatDateShared(dateString, 'YYYY-MM-DD');
 ---
