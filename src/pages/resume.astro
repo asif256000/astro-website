@@ -35,11 +35,20 @@ const BLOG_URL = 'https://blog.perch-iguana.ts.net';
             </div>
             
             {resume_path && (
-                <div class="pdf-container">
-                    <object data={`/${resume_path}`} type="application/pdf" width="100%" height="800px">
-                        <embed src={`/${resume_path}`} type="application/pdf" />
-                    </object>
-                </div>
+                <>
+                    <!-- Inline PDF viewers are a desktop feature: iOS Safari shows only
+                         page one (or nothing) and Android Chrome shows nothing, so small
+                         screens get a link to the browser's own viewer instead. -->
+                    <div class="pdf-container">
+                        <object data={`/${resume_path}`} type="application/pdf" width="100%" height="800px">
+                            <embed src={`/${resume_path}`} type="application/pdf" />
+                        </object>
+                    </div>
+                    <p class="pdf-mobile-note">
+                        <a href={`/${resume_path}`} target="_blank" rel="noopener">Open the resume PDF</a>
+                        in your browser's viewer, or use the download button above.
+                    </p>
+                </>
             )}
         </section>
 
@@ -81,6 +90,33 @@ const BLOG_URL = 'https://blog.perch-iguana.ts.net';
         background-color: var(--accent-hover);
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .pdf-mobile-note {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    .pdf-mobile-note a {
+        color: var(--accent-color);
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* Same breakpoint as the navbar's desktop layout. */
+    .pdf-container {
+        display: none;
+    }
+
+    @media (min-width: 900px) {
+        .pdf-container {
+            display: block;
+        }
+
+        .pdf-mobile-note {
+            display: none;
+        }
     }
 
     .pdf-container {

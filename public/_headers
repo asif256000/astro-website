@@ -12,6 +12,9 @@
   # The site is framed nowhere, but it DOES frame the blog, so this only
   # restricts who may frame us.
   X-Frame-Options: SAMEORIGIN
+  # HTTPS only from now on. No includeSubDomains: that would also bind every
+  # subdomain of asifiqbal.xyz, and not all of them are known to be HTTPS-only.
+  Strict-Transport-Security: max-age=31536000
 
 # Astro fingerprints everything under /_astro/, so it is safe to cache forever.
 /_astro/*

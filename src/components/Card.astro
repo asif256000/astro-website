@@ -15,7 +15,7 @@ const { title, subtitle, date, link, badge } = Astro.props;
   <div class="card-header">
     <h3 class="card-title">
       {link ? (
-        <a href={link} class="card-link" target={link.startsWith('http') ? "_blank" : "_self"}>{title}</a>
+        <a href={link} class="card-link" target={link.startsWith('http') ? "_blank" : "_self"} rel={link.startsWith('http') ? "noopener" : undefined}>{title}</a>
       ) : (
         title
       )}
@@ -69,7 +69,7 @@ const { title, subtitle, date, link, badge } = Astro.props;
     font-size: 0.85rem;
     color: var(--text-secondary);
     white-space: nowrap;
-    font-family: 'Fira Code', monospace;
+    font-family: var(--font-fira-code);
   }
 
   .card-subtitle {

@@ -6,10 +6,11 @@ import { getLogo, logoFitProps } from '../utils/logos';
 import { formatDate, isFutureDate } from '../utils/format';
 import Card from '../components/Card.astro';
 import SkillSection from '../components/SkillSection.astro';
+import '../styles/timeline.css';
 
 // The skills query returns one row per skill name on purpose: duplicate rows
 // have appeared in this table before and rendered the same badge twice in the
-// grid. See docs/notes.local.md#skills-duplicates.
+// grid. See docs/notes.md#skills-duplicates-profiledb-overviewastro.
 const { basic_info, education, experience, skills, projects, certifications, honors_and_awards, interests, resume } = getData({
 	education: 'SELECT * FROM education WHERE fk_user = ?',
 	experience: 'SELECT * FROM experience WHERE fk_user = ?',
@@ -76,11 +77,6 @@ const timeline_events = [
 <BaseLayout 
     current_page="overview"
 >
-    <!-- Extra head elements -->
-    <Fragment slot="head">
-        <link href="/timeline.css" rel="stylesheet">
-    </Fragment>
-
     <Fragment slot="scripts">
         <!-- timeline.js dependency removed for native CSS timeline upgrade -->
     </Fragment>

@@ -1,5 +1,5 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image, getImage, Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
@@ -7,7 +7,7 @@ import { logoFitProps } from '../utils/logos';
 import { getPageSeo, SCHOLAR_URL, ORCID_URL } from '../utils/seo';
 
 import profileLogoSrc from '../assets/logos/profile_logo.png';
-import profileImageSrc from '../assets/image.png';
+import profileImageSrc from '../assets/image.jpg';
 import linkedinSrc    from '../assets/logos/linkedin.png';
 import githubSrc      from '../assets/logos/github.png';
 import gscholarSrc    from '../assets/logos/gscholar.png';
@@ -29,10 +29,13 @@ interface Props {
 
 const { title, description, current_page = 'home', has_own_h1 = false } = Astro.props;
 
+// Pages whose visible <h1> is set in JetBrains Mono (Hero on home, and 404).
+const has_mono_heading = current_page === 'home' || current_page === 'not_found';
+
 // Generate an optimised 64×64 favicon at build time from the PNG source
 const favicon = await getImage({ src: profileLogoSrc, width: 64, height: 64, format: 'png' });
 
-// Social-share card. The profile photo is square (2394×2394), so this is a
+// Social-share card. The profile photo is square (1400×1400), so this is a
 // `summary` card rather than `summary_large_image`; a purpose-built 1200×630
 // card would be a drop-in replacement here.
 const ogImage = await getImage({ src: profileImageSrc, width: 1200, height: 1200, format: 'jpeg', quality: 82 });
@@ -93,21 +96,13 @@ const seo = getPageSeo({
     <!-- Plain-text mirrors of this site for LLM crawlers. -->
     <link rel="alternate" type="text/plain" href={`${seo.origin}/llms.txt`} title="llms.txt">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Preload above-the-fold webfont files; see docs/notes.local.md#font-loading-baselayoutastro. -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2">
-    <!-- Non-blocking via media=print swap trick; reverted from render-blocking - see docs/notes.local.md#font-loading-baselayoutastro, fonts turned out not to be the CLS cause at all. -->
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&family=JetBrains+Mono:wght@400;700&display=optional"
-      media="print"
-      onload="this.media='all'"
-    >
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&family=JetBrains+Mono:wght@400;700&display=optional">
-    </noscript>
+    <!-- Self-hosted fonts (Astro Fonts API, configured in astro.config.mjs).
+         Each family is one variable file. Inter is preloaded everywhere (body
+         text); JetBrains Mono only on pages whose visible h1 uses it (home,
+         404). See docs/notes.md#font-loading. -->
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-jetbrains-mono" preload={has_mono_heading} />
+    <Font cssVariable="--font-fira-code" />
     <!-- schema.org graph: one Person node, @id-referenced from every page. -->
     <script type="application/ld+json" set:html={JSON.stringify(seo.schema)} is:inline />
 
@@ -166,39 +161,46 @@ const seo = getPageSeo({
 
     <!-- Re-apply dark mode class immediately after ClientRouter swaps the DOM -->
     <script>
-        // Global spotlight delegation (runs once on bundle execution)
-        let lastPanel: HTMLElement | null = null;
-        document.addEventListener('mousemove', (e) => {
-            const target = e.target as HTMLElement | null;
-            if (!target) return;
-            const panel = target.closest<HTMLElement>('.glass-panel');
-            
-            if (panel && (panel.classList.contains('navbar') || panel.tagName === 'FOOTER')) {
-                if (lastPanel) {
-                    lastPanel.style.setProperty('--mouse-x', '-999px');
-                    lastPanel.style.setProperty('--mouse-y', '-999px');
-                    lastPanel = null;
-                }
-                return;
-            }
+        // Global spotlight delegation (runs once on bundle execution).
+        // Only on devices with a real hover pointer, and at most one update per
+        // animation frame: getBoundingClientRect() forces layout, so doing it
+        // on every raw mousemove event is wasted work.
+        if (window.matchMedia('(hover: hover)').matches) {
+            let lastPanel: HTMLElement | null = null;
+            let pending: MouseEvent | null = null;
 
-            if (panel) {
-                if (lastPanel && lastPanel !== panel) {
-                    lastPanel.style.setProperty('--mouse-x', '-999px');
-                    lastPanel.style.setProperty('--mouse-y', '-999px');
-                }
-                const rect = panel.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                panel.style.setProperty('--mouse-x', `${x}px`);
-                panel.style.setProperty('--mouse-y', `${y}px`);
-                lastPanel = panel;
-            } else if (lastPanel) {
+            const clearPanel = () => {
+                if (!lastPanel) return;
                 lastPanel.style.setProperty('--mouse-x', '-999px');
                 lastPanel.style.setProperty('--mouse-y', '-999px');
                 lastPanel = null;
-            }
-        });
+            };
+
+            const update = () => {
+                const e = pending;
+                pending = null;
+                if (!e) return;
+                const target = e.target as HTMLElement | null;
+                if (!target) return;
+                const panel = target.closest<HTMLElement>('.glass-panel');
+
+                if (!panel || panel.classList.contains('navbar') || panel.tagName === 'FOOTER') {
+                    clearPanel();
+                    return;
+                }
+                if (lastPanel !== panel) clearPanel();
+
+                const rect = panel.getBoundingClientRect();
+                panel.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                panel.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                lastPanel = panel;
+            };
+
+            document.addEventListener('mousemove', (e) => {
+                if (!pending) requestAnimationFrame(update);
+                pending = e;
+            });
+        }
 
         // astro:after-swap fires after the DOM is replaced but before the browser paints,
         // preventing any flash of the wrong theme during soft navigations.

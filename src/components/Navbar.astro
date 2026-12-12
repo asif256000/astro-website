@@ -24,7 +24,7 @@ const currentLabel = currentNavItem.label;
   <div class="navbar-container">
     <div class="logo-area">
       <a href="/" class="logo-link">
-        <Image src={profileLogoSrc} alt="Logo" width={40} height={40} fetchpriority="high" />
+        <Image src={profileLogoSrc} alt="Logo" width={40} height={40} densities={[1, 2, 3]} loading="eager" fetchpriority="high" />
       </a>
     </div>
 
@@ -197,7 +197,7 @@ const currentLabel = currentNavItem.label;
     justify-content: center;
     padding: 0.4rem 0.8rem;
     gap: 0.5rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-inter);
     font-size: 0.9rem;
     font-weight: 500;
     box-shadow: 0 1px 2px rgba(0,0,0,0.05);

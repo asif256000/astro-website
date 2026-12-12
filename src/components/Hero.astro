@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import profileImage from '../assets/image.png';
+import profileImage from '../assets/image.jpg';
 
 interface Props {
   name: string;
@@ -17,12 +17,15 @@ const firstName = name.split(" ")[0];
 ---
 
 <div class="hero-container">
-  
+  <!-- With JS off the typewriter never runs: drop its (invisible) box so the
+       <noscript> greeting in the h1 isn't pushed right by an empty gap. -->
+  <noscript><style is:inline>.typewriter-wrapper { display: none !important; }</style></noscript>
+
   <div class="hero-image-wrapper">
     <Picture
       src={profileImage}
-      widths={[340, 680]}
-      sizes="340px"
+      widths={[320, 340, 640, 680]}
+      sizes="(min-width: 768px) 320px, min(340px, 100vw)"
       formats={['avif', 'webp']}
       alt={name || "Profile Image"}
       width={340}
@@ -60,7 +63,7 @@ const firstName = name.split(" ")[0];
     <div class="seeking-banner glass-panel">
       <div class="seeking-header">
         <span class="pulse-dot"></span>
-        <span class="seeking-title">Looking for Internships</span>
+        <span class="seeking-title" data-text="Looking for Internships">Looking for Internships</span>
       </div>
       <p class="seeking-details">
         Actively seeking Machine Learning & Software Development opportunities in genomics, genetics, phylogenetics, and health data analysis.
@@ -78,10 +81,10 @@ const firstName = name.split(" ")[0];
         <a href={`tel:${phone}`} class="contact-item">
           <span class="icon">☎</span> {phone}
         </a>
-        <a href={github} target="_blank" class="contact-item">
+        <a href={github} target="_blank" rel="noopener" class="contact-item">
           <span class="icon">💻</span> GitHub
         </a>
-        <a href={linkedin} target="_blank" class="contact-item">
+        <a href={linkedin} target="_blank" rel="noopener" class="contact-item">
           <span class="icon">💼</span> LinkedIn
         </a>
       </div>
@@ -128,6 +131,13 @@ const firstName = name.split(" ")[0];
       wrapper.appendChild(span);
       return span;
     });
+
+    // Visitors who asked their OS for less motion get the full greeting at once.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      segments.forEach(({ text }, i) => { spans[i].textContent = text; });
+      cursor.classList.add('done');
+      return;
+    }
 
     // --- Delay helpers (all in ms) ---
     const rand = (min: number, max: number) => min + Math.random() * (max - min);
@@ -195,6 +205,17 @@ const firstName = name.split(" ")[0];
     margin: 0 auto 2rem;
   }
 
+  /* The <picture> Astro wraps around the <img> must have a size of its own
+     before the photo arrives. Without it the img's width: 100% resolves
+     against an unsized flex item, the box is ~20px wide until load, and the
+     text below jumps ~320px when the photo lands (mobile CLS 0.31).
+     On desktop the wrapper is 320px, so this resolves to 320px there too. */
+  .hero-image-wrapper :global(picture) {
+    display: block;
+    width: min(340px, 100%);
+    aspect-ratio: 1;
+  }
+
   /* DESKTOP LAYOUT: Float image to the right so text wraps around it */
   @media (min-width: 768px) {
     .hero-image-wrapper {
@@ -210,7 +231,7 @@ const firstName = name.split(" ")[0];
     margin-bottom: 0.5rem;
     line-height: 1.2;
     /* Terminal typeface for the typewriter heading */
-    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    font-family: var(--font-jetbrains-mono);
     font-weight: 700;
     letter-spacing: -0.01em;
   }
@@ -398,21 +419,37 @@ const firstName = name.split(" ")[0];
     font-weight: 800;
     color: var(--text-primary);
     letter-spacing: -0.015em;
-    animation: halo-pulse 2.2s infinite ease-in-out;
     --halo-glow: rgba(120, 120, 120, 0.4);
+    /* Own stacking context, so the glow (z-index -1) sits behind the text
+       but still in front of the banner's background. */
+    position: relative;
+    isolation: isolate;
   }
 
   body.dark-mode .seeking-title {
     --halo-glow: rgba(255, 255, 255, 0.4);
   }
 
+  /* The glow is a fixed text-shadow on a transparent copy of the title, and
+     only its opacity is animated. Animating text-shadow itself forces a
+     repaint every frame; opacity runs on the compositor. */
+  .seeking-title::after {
+    content: attr(data-text);
+    content: attr(data-text) / ""; /* hide the copy from screen readers */
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: transparent;
+    text-shadow: 0 0 8px var(--halo-glow), 0 0 16px var(--halo-glow);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+    animation: halo-pulse 2.2s infinite ease-in-out;
+  }
+
   @keyframes halo-pulse {
-    0%, 100% {
-      text-shadow: 0 0 2px rgba(0, 0, 0, 0);
-    }
-    50% {
-      text-shadow: 0 0 8px var(--halo-glow), 0 0 16px var(--halo-glow);
-    }
+    0%, 100% { opacity: 0; }
+    50%      { opacity: 1; }
   }
 
   .pulse-dot {

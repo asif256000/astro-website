@@ -8,7 +8,9 @@ export const formatDate = (dateString: string | null | undefined, format: DateFo
     const year = d.getUTCFullYear();
     const month = String(d.getUTCMonth() + 1).padStart(2, '0');
     const day = String(d.getUTCDate()).padStart(2, '0');
-    const shortMonth = d.toLocaleString('default', { month: 'short' });
+    // UTC + fixed locale, like the getters above: the local time zone can shift
+    // a 1st-of-month date into the previous month's name.
+    const shortMonth = d.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
 
     switch (format) {
         case 'YYYY-MMM':
