@@ -209,7 +209,8 @@ const firstName = name.split(" ")[0];
      before the photo arrives. Without it the img's width: 100% resolves
      against an unsized flex item, the box is ~20px wide until load, and the
      text below jumps ~320px when the photo lands (mobile CLS 0.31).
-     On desktop the wrapper is 320px, so this resolves to 320px there too. */
+     On desktop the wrapper is 320px, so this resolves to 320px there too.
+     See docs/notes.md#mobile-layout-shift. */
   .hero-image-wrapper :global(picture) {
     display: block;
     width: min(340px, 100%);

@@ -10,7 +10,7 @@ import '../styles/timeline.css';
 
 // The skills query returns one row per skill name on purpose: duplicate rows
 // have appeared in this table before and rendered the same badge twice in the
-// grid. See docs/notes.md#skills-duplicates-profiledb-overviewastro.
+// grid. See docs/notes.md#duplicate-skills.
 const { basic_info, education, experience, skills, projects, certifications, honors_and_awards, interests, resume } = getData({
 	education: 'SELECT * FROM education WHERE fk_user = ?',
 	experience: 'SELECT * FROM experience WHERE fk_user = ?',

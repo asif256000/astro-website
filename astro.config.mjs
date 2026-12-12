@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 // Fonts are downloaded from Google at build time and served from /_astro/
 // with hashed names, so preloads can't go stale and the year-long /_astro/*
 // cache rule covers them. `display: 'optional'` keeps the behaviour the site
-// already had; see docs/notes.md#font-loading.
+// already had; see docs/notes.md#fonts.
 const fontDefaults = {
   provider: fontProviders.google(),
   styles: /** @type {['normal']} */ (['normal']),

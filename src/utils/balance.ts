@@ -5,7 +5,6 @@
 // baseline but lets each card move at most `maxShift` places, choosing the
 // order whose rows pair cards of similar height. Heights are estimated from
 // text length; they only need to be right relative to each other.
-// See docs/notes.md#card-grid-balancing-utilsbalancets-projects_certificatesastro.
 
 export interface CardText {
     title: string;

@@ -22,7 +22,7 @@ All content lives in a local SQLite database (`profile.db`) that is read at buil
 ## Deployment
 - Cloudflare Pages builds and deploys every push to `main`. A GitHub Action type-checks and builds the same commits.
 - Response headers (caching, security) are set in `public/_headers`.
-- In the Cloudflare dashboard, **Rocket Loader** and **Cloudflare Fonts** must stay **off**: both have broken this site before. See [docs/notes.md](docs/notes.md#cloudflare-gotchas-check-these-first-if-perfbehavior-regresses).
+- In the Cloudflare dashboard, **Rocket Loader** and **Cloudflare Fonts** must stay **off**: both have broken this site before. See [docs/notes.md](docs/notes.md#cloudflare-settings).
 
 ## Notes
-Reasons behind the non-obvious decisions (font loading, hero image sizing, the blog embed, SEO, gallery image sizes, card ordering) are in [docs/notes.md](docs/notes.md).
+Lessons learned along the way (Cloudflare settings, the mobile layout-shift hunt, fonts, the blog embed, image processing) are in [docs/notes.md](docs/notes.md).
