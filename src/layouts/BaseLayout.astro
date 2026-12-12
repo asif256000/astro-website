@@ -56,6 +56,10 @@ const seo = getPageSeo({
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{seo.title}</title>
     <link href={favicon.src} rel="icon" type="image/png">
+    <!-- Home-screen icon for iOS; /favicon.ico also exists for clients that
+         request it directly. Both are built from the same logo
+         (src/pages/apple-touch-icon.png.ts, favicon.ico.ts). -->
+    <link href="/apple-touch-icon.png" rel="apple-touch-icon">
     <meta name="description" content={seo.description}>
 
     <!-- Canonical. Built from the configured `site` origin, NOT the request

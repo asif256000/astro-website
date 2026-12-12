@@ -33,6 +33,14 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
 
+# Icons at fixed URLs (not fingerprinted): a day, so a logo change still
+# reaches browsers reasonably quickly.
+/favicon.ico
+  Cache-Control: public, max-age=86400
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
+
 /sitemap-index.xml
   Cache-Control: public, max-age=3600
 
