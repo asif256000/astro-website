@@ -41,10 +41,11 @@ const iconAttrs = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', s
     <nav class="nav-links">
       <ul class="nav-list">
         {navItems.map(item => (
-          <li>
+          <li class={item.label.length > 12 ? 'truncatable' : undefined}>
             <a 
               href={item.path} 
               class={`nav-item ${current_page === item.id ? 'active' : ''}`}
+              title={item.label}
             >
               <svg class="nav-icon" {...iconAttrs} set:html={item.icon} />
               {item.label}
@@ -252,6 +253,7 @@ const iconAttrs = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', s
       align-items: center;
       justify-content: center;
       flex: 1; /* Now consumes ALL remaining horizontal space */
+      min-width: 0; /* ...but may also shrink, so long labels truncate rather than push the toggle out */
       width: 100%;
       position: static;
       transform: none;
@@ -266,9 +268,38 @@ const iconAttrs = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', s
     .nav-list {
       flex-direction: row;
       flex: 1; /* Forcibly expands internal list to max bounds */
+      min-width: 0;
       width: 100%;
       justify-content: space-evenly;
       gap: 1.5rem; /* Responsive gap using consistent rem units */
+    }
+
+    /* Short labels keep their full width; only the long ones may shrink
+       below their text width, truncating with an ellipsis (see .nav-item)
+       instead of wrapping onto two lines */
+    .nav-list li {
+      flex-shrink: 0;
+    }
+
+    .nav-list li.truncatable {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+  }
+
+  /* Narrow desktop, where the long labels truncate: tighter spacing
+     so more of each label shows */
+  @media (min-width: 900px) and (max-width: 1279px) {
+    .navbar-container {
+      gap: 1rem;
+    }
+
+    .nav-links {
+      padding: 0 0.5rem;
+    }
+
+    .nav-list {
+      gap: 0.75rem;
     }
   }
 
@@ -307,8 +338,11 @@ const iconAttrs = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', s
     }
 
     .nav-item {
-      display: inline-block;
+      display: block;
       width: auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-align: left;
       font-size: 0.9rem;
       padding: 0.5rem 0.2rem;
